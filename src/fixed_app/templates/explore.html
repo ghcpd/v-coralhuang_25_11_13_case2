@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1 class="mb-4">Explore Page (Fixed)</h1>
+
+    <p>
+        Server time on explore:
+        {{ moment(server_time).format('LLL') }}
+    </p>
+
+    {% include 'explore_partial.html' %}
+
+{% endblock %}
