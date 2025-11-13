@@ -1,13 +1,15 @@
-{% if not partial %}
-    {% extends "base.html" %}
-    {% block content %}
-    <h1 class="mb-4">Explore Page</h1>
+<!-- This template is kept for backwards compatibility -->
+<!-- Use explore_full.html and explore_partial.html instead -->
 
-    <p>
-        Server time on explore:
-        {{ moment(server_time).format('LLL') }}
-    </p>
-{% endif %}
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Explore Page</h1>
+
+<p>
+    Server time on explore:
+    {{ moment(server_time).format('LLL') }}
+</p>
 
 <div id="explore-list">
     <h2 class="mb-3">Posts (page {{ page }})</h2>
@@ -43,7 +45,4 @@
         </a>
     </nav>
 </div>
-
-{% if not partial %}
-    {% endblock %}
-{% endif %}
+{% endblock %}
