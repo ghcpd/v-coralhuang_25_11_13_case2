@@ -2,7 +2,7 @@
 <html lang="{{ current_locale.startswith('zh') and 'zh-CN' or 'en' }}">
 <head>
     <meta charset="utf-8">
-    <title>Locale Drift Demo</title>
+    <title>Locale Drift Demo - FIXED</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS (CDN) -->
@@ -19,12 +19,15 @@
 </head>
 <body
     data-locale="{{ current_locale }}"
+    data-moment-locale="{{ moment_locale }}"
+    data-datepicker-locale="{{ datepicker_locale }}"
+    data-datepicker-format="{{ datepicker_format }}"
 >
 <nav class="navbar navbar-expand-lg navbar-light bg-light mb-3">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/">Locale Drift Demo</a>
+        <a class="navbar-brand" href="/">Locale Drift Demo - FIXED</a>
         <div class="d-flex">
-            <!-- Locale switch buttons (AJAX only, no full reload) -->
+            <!-- Locale switch buttons with full page reload -->
             <button class="btn btn-outline-primary me-2 js-set-locale" data-lang="en">
                 English
             </button>

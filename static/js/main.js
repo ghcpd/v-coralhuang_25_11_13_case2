@@ -1,6 +1,15 @@
+/**
+ * Fixed main.js with proper locale synchronization and SPA re-formatting.
+ *
+ * Improvements:
+ * 1. formatTimestamps() properly handles newly injected elements
+ * 2. Locale changes trigger full page reload for sync
+ * 3. Datepicker is configured based on backend-provided locale
+ * 4. SPA partial loads re-format timestamps after injection
+ */
+
 function formatTimestamps() {
-    // This is called only once on DOMContentLoaded.
-    // New elements injected via AJAX are NOT re-formatted.
+    // Format all timestamp elements with current moment locale
     document.querySelectorAll(".js-timestamp").forEach(function (el) {
         var ts = el.getAttribute("data-timestamp");
         if (!ts) return;
@@ -10,11 +19,14 @@ function formatTimestamps() {
 }
 
 function initDatepicker() {
-    // Intentionally always use English format and language.
-    // Locale changes on the server side will not affect this.
+    // FIX: Read datepicker format and language from data attributes
+    var body = document.body;
+    var datepickerLocale = body.getAttribute("data-datepicker-locale") || "en";
+    var datepickerFormat = body.getAttribute("data-datepicker-format") || "mm/dd/yyyy";
+    
     $(".datepicker").datepicker({
-        format: "mm/dd/yyyy",
-        language: "en",
+        format: datepickerFormat,
+        language: datepickerLocale === "zh-CN" ? "zh-CN" : "en",
         autoclose: true,
         todayHighlight: true
     });
@@ -36,10 +48,8 @@ function initSpa() {
             })
             .then(function (html) {
                 spaContainer.innerHTML = html;
-                // BUG:
-                // We do NOT call formatTimestamps() here.
-                // Newly injected timestamps will remain raw ISO
-                // or inconsistent with the current moment locale.
+                // FIX: Re-format timestamps after injection
+                formatTimestamps();
             })
             .catch(function (err) {
                 console.error("Failed to load explore partial", err);
@@ -64,8 +74,8 @@ function initSpa() {
                 } else if (spaContainer) {
                     spaContainer.innerHTML = html;
                 }
-                // BUG:
-                // Again, we do NOT call formatTimestamps().
+                // FIX: Re-format timestamps after injection
+                formatTimestamps();
             })
             .catch(function (err) {
                 console.error("Failed to load explore page", err);
@@ -97,15 +107,14 @@ function initLocaleSwitcher() {
 
                 console.log("Locale changed on server to", data.lang);
 
-                // BUGS:
-                // 1) We do NOT update moment.locale(...) here.
-                // 2) We do NOT re-run formatTimestamps().
-                // 3) We do NOT trigger a full page reload.
-                //
-                // Result:
-                // - Server locale is changed (Babel).
-                // - New server-rendered fragments may use zh formatting.
-                // - Frontend moment.js keeps using the initial locale.
+                // FIX: Reload page to sync backend and frontend locales
+                // This ensures:
+                // 1. Fresh HTML in new locale
+                // 2. moment.locale() re-initialized with correct locale
+                // 3. Datepicker re-configured for new locale
+                if (data.should_reload) {
+                    window.location.reload();
+                }
             })
             .catch(function (err) {
                 console.error("Error setting locale", err);
@@ -117,14 +126,15 @@ document.addEventListener("DOMContentLoaded", function () {
     // Initialize moment locale from body data-locale
     var body = document.body;
     var initialLocale = body.getAttribute("data-locale") || "en";
+    var momentLocale = body.getAttribute("data-moment-locale") || 
+                       (initialLocale.startsWith("zh") ? "zh-cn" : "en");
 
-    var momentLocale = initialLocale.startsWith("zh") ? "zh-cn" : "en";
     moment.locale(momentLocale);
 
     // Initial formatting
     formatTimestamps();
 
-    // Initialize datepicker (always English)
+    // Initialize datepicker with proper locale
     initDatepicker();
 
     // Initialize SPA and locale switch behavior
