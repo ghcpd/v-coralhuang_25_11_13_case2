@@ -12,12 +12,11 @@ app.config["SECRET_KEY"] = "dev-secret-key"
 app.config["CACHE_TYPE"] = "simple"
 app.config["CACHE_DEFAULT_TIMEOUT"] = 60
 
-babel = Babel(app)
-moment = Moment(app)
-cache = Cache(app)
+babel = Babel()
+moment = Moment()
+cache = Cache()
 
 
-@babel.localeselector
 def select_locale():
     """
     Locale selector:
@@ -27,6 +26,12 @@ def select_locale():
     if "lang" in session:
         return session["lang"]
     return request.accept_languages.best_match(["en", "zh"]) or "en"
+
+
+babel.locale_selector = select_locale
+babel.init_app(app)
+moment.init_app(app)
+cache.init_app(app)
 
 
 @app.context_processor

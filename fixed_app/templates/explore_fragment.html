@@ -1,0 +1,33 @@
+<div
+    id="explore-list"
+    data-client-locale="{{ current_locale }}"
+>
+    <h2 class="mb-3">Posts (page {{ page }})</h2>
+    <ul class="list-group">
+        {% for post in posts %}
+            <li class="list-group-item">
+                <strong>{{ post.title }}</strong><br>
+                <small>
+                    Server formatted:
+                    {{ moment(post.created_at).format('LLL') }}
+                </small>
+                <br>
+                <small>
+                    Client formatted:
+                    <span class="js-timestamp" data-timestamp="{{ post.created_at_iso }}">
+                        {{ post.created_at_iso }}
+                    </span>
+                </small>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <nav class="mt-3">
+        <a href="{{ url_for('main.explore', page=1) }}" class="btn btn-outline-primary btn-sm js-explore-page" data-page="1">
+            Page 1
+        </a>
+        <a href="{{ url_for('main.explore', page=2) }}" class="btn btn-outline-primary btn-sm js-explore-page" data-page="2">
+            Page 2
+        </a>
+    </nav>
+</div>
